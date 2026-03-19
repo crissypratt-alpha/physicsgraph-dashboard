@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhysicsGraph Live Dashboard | Alpha High School</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8f9fa;
+      --bg-tertiary: #f1f3f4;
+      --text-primary: #1a1a1a;
+      --text-secondary: #5f6368;
+      --text-tertiary: #9aa0a6;
+      --border-color: rgba(0,0,0,0.1);
+      --accent-blue: #1a73e8;
+      --accent-green: #1e8e3e;
+      --accent-red: #d93025;
+      --accent-amber: #f9ab00;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+    
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #1e1e1e;
+        --bg-secondary: #2d2d2d;
+        --bg-tertiary: #3c3c3c;
+        --text-primary: #e8eaed;
+        --text-secondary: #9aa0a6;
+        --text-tertiary: #5f6368;
+        --border-color: rgba(255,255,255,0.1);
+      }
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    
+    h1 {
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+    
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .last-update {
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+    
+    button {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 8px 16px;
+      font-size: 14px;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    
+    button:hover {
+      background: var(--bg-secondary);
+      border-color: var(--accent-blue);
+    }
+    
+    .status-bar {
+      background: #e8f0fe;
+      color: #1967d2;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    
+    .status-bar.error {
+      background: #fce8e6;
+      color: #c5221f;
+    }
+    
+    .status-bar.success {
+      background: #e6f4ea;
+      color: #137333;
+    }
+    
+    .auth-panel {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    
+    .auth-panel h2 {
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+    
+    .auth-panel p {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    
+    .auth-form {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    
+    .auth-form input {
+      flex: 1;
+      min-width: 300px;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+    }
+    
+    .auth-form input:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+    
+    .auth-form button {
+      background: var(--accent-blue);
+      color: white;
+      border: none;
+      padding: 10px 24px;
+    }
+    
+    .auth-form button:hover {
+      background: #1557b0;
+    }
+    
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    
+    .metric-card {
+      background: var(--bg-primary);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      border: 1px solid var(--border-color);
+    }
+    
+    .metric-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    
+    .metric-value {
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    
+    .metric-sublabel {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 4px;
+    }
+    
+    .metric-sublabel.warning {
+      color: var(--accent-red);
+    }
+    
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    
+    @media (max-width: 1024px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+    
+    .card {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      font-weight: 600;
+      font-size: 16px;
+    }
+    
+    .card-body {
+      padding: 20px;
+    }
+    
+    .chart-container {
+      position: relative;
+      height: 280px;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    th {
+      background: var(--bg-secondary);
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    td.right, th.right {
+      text-align: right;
+    }
+    
+    td.center, th.center {
+      text-align: center;
+    }
+    
+    .progress-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background: var(--bg-tertiary);
+      border-radius: 4px;
+      overflow: hidden;
+      min-width: 80px;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+    
+    .progress-fill.good { background: var(--accent-green); }
+    .progress-fill.warning { background: var(--accent-amber); }
+    .progress-fill.danger { background: var(--accent-red); }
+    
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    
+    .status-badge.on-track {
+      background: #e6f4ea;
+      color: #137333;
+    }
+    
+    .status-badge.off-pace {
+      background: #fce8e6;
+      color: #c5221f;
+    }
+    
+    .status-badge.no-activity {
+      background: #fef7e0;
+      color: #b06000;
+    }
+    
+    .full-width {
+      grid-column: 1 / -1;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-secondary);
+    }
+    
+    .empty-state svg {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+    
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--text-tertiary);
+      font-size: 13px;
+    }
+    
+    footer a {
+      color: var(--accent-blue);
+      text-decoration: none;
+    }
+    
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>📊 PhysicsGraph Dashboard</h1>
+        <p class="subtitle">Alpha High School • Live data from TimeBack</p>
+      </div>
+      <div class="header-actions">
+        <span class="last-update" id="lastUpdate"></span>
+        <button id="refreshBtn" onclick="loadAllData()">↻ Refresh</button>
+      </div>
+    </header>
+    
+    <div id="authPanel" class="auth-panel">
+      <h2>🔐 Connect to TimeBack</h2>
+      <p>Enter your TimeBack API token to load live data. Your token is stored locally in your browser and never sent anywhere except to the TimeBack API.</p>
+      <div class="auth-form">
+        <input type="password" id="apiToken" placeholder="Paste your TimeBack API token here..." />
+        <button onclick="connectWithToken()">Connect</button>
+      </div>
+    </div>
+    
+    <div id="statusBar" class="status-bar hidden"></div>
+    
+    <div id="dashboard" class="hidden">
+      <div class="metrics-grid" id="metricsGrid"></div>
+      
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">Student Progress</div>
+          <div class="card-body" style="padding: 0;">
+            <div id="studentTable"></div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header">Projected Days to Complete</div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas id="projectionChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card" style="margin-bottom: 24px;">
+        <div class="card-header">Daily XP Activity</div>
+        <div class="card-body">
+          <div class="chart-container" style="height: 220px;">
+            <canvas id="activityChart"></canvas>
+          </div>
+        </div>
+      </div>
+      
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">Student Accuracy</div>
+          <div class="card-body" style="padding: 0;">
+            <div id="accuracyTable"></div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header">Physics Course Comparison</div>
+          <div class="card-body" style="padding: 0;">
+            <div id="comparisonTable"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <footer>
+      Built for Alpha Schools • Data powered by <a href="https://api.alpha-1edtech.ai" target="_blank">TimeBack API</a>
+    </footer>
+  </div>
+
+  <script>
+    // API Endpoints
+    const ENDPOINTS = {
+      enrollments: 'https://api.alpha-1edtech.ai/reporting/saved-queries/ef24dc61-74d2-409e-9c4a-eb4603e35aee',
+      dailyActivity: 'https://api.alpha-1edtech.ai/reporting/saved-queries/7bc7d4c4-0eb6-4c75-a21e-5ccf09910905',
+      comparison: 'https://api.alpha-1edtech.ai/reporting/saved-queries/f0189fb3-5d32-4ac1-9143-91cd27267dce',
+      accuracy: 'https://api.alpha-1edtech.ai/reporting/saved-queries/e7056fd0-55d9-4744-9e12-271de40a9697'
+    };
+    
+    let apiToken = localStorage.getItem('timeback_token') || '';
+    let projectionChart = null;
+    let activityChart = null;
+    
+    // Check for saved token on load
+    if (apiToken) {
+      document.getElementById('apiToken').value = '••••••••••••••••';
+      document.getElementById('authPanel').querySelector('h2').textContent = '🔐 Connected to TimeBack';
+      document.getElementById('authPanel').querySelector('p').textContent = 'Using saved API token. Enter a new token to reconnect.';
+      loadAllData();
+    }
+    
+    function connectWithToken() {
+      const token = document.getElementById('apiToken').value.trim();
+      if (!token || token === '••••••••••••••••') {
+        showStatus('Please enter a valid API token', 'error');
+        return;
+      }
+      apiToken = token;
+      localStorage.setItem('timeback_token', token);
+      loadAllData();
+    }
+    
+    function showStatus(message, type = 'info') {
+      const bar = document.getElementById('statusBar');
+      bar.textContent = message;
+      bar.className = 'status-bar ' + (type === 'error' ? 'error' : type === 'success' ? 'success' : '');
+      bar.classList.remove('hidden');
+    }
+    
+    function hideStatus() {
+      document.getElementById('statusBar').classList.add('hidden');
+    }
+    
+    async function fetchData(url) {
+      const response = await fetch(url, {
+        headers: {
+          'Authorization': `Bearer ${apiToken}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('Invalid API token. Please check your credentials.');
+        }
+        throw new Error(`API error: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      return data.data || data;
+    }
+    
+    async function loadAllData() {
+      if (!apiToken) {
+        showStatus('Please enter your API token to connect', 'error');
+        return;
+      }
+      
+      showStatus('Loading data from TimeBack...');
+      
+      try {
+        const [enrollments, activity, comparison, accuracy] = await Promise.all([
+          fetchData(ENDPOINTS.enrollments),
+          fetchData(ENDPOINTS.dailyActivity),
+          fetchData(ENDPOINTS.comparison),
+          fetchData(ENDPOINTS.accuracy)
+        ]);
+        
+        document.getElementById('dashboard').classList.remove('hidden');
+        hideStatus();
+        
+        renderMetrics(enrollments);
+        renderStudentTable(enrollments);
+        renderProjectionChart(enrollments);
+        renderActivityChart(activity);
+        renderAccuracyTable(accuracy);
+        renderComparisonTable(comparison);
+        
+        document.getElementById('lastUpdate').textContent = 
+          'Updated: ' + new Date().toLocaleTimeString();
+        
+      } catch (err) {
+        showStatus(err.message, 'error');
+        console.error('Failed to load data:', err);
+      }
+    }
+    
+    function renderMetrics(students) {
+      const active = students.filter(s => parseInt(s.earned_xp) > 0);
+      const totalXP = active.reduce((sum, s) => sum + (parseInt(s.earned_xp) || 0), 0);
+      const avgPct = active.length 
+        ? active.reduce((sum, s) => sum + parseFloat(s.pct_complete || 0), 0) / active.length 
+        : 0;
+      const validDays = active.filter(s => s.days_to_complete && parseInt(s.days_to_complete) < 10000);
+      const avgDays = validDays.length 
+        ? Math.round(validDays.reduce((sum, s) => sum + parseInt(s.days_to_complete), 0) / validDays.length) 
+        : 0;
+      
+      const metrics = [
+        { 
+          label: 'Enrolled Students', 
+          value: students.length, 
+          sublabel: `${active.length} active` 
+        },
+        { 
+          label: 'Total XP Earned', 
+          value: totalXP.toLocaleString(), 
+          sublabel: 'of 22,500 possible' 
+        },
+        { 
+          label: 'Average Completion', 
+          value: avgPct.toFixed(1) + '%', 
+          sublabel: 'across active students' 
+        },
+        { 
+          label: 'Avg Days to Complete', 
+          value: avgDays > 500 ? '500+' : avgDays, 
+          sublabel: avgDays > 180 ? '⚠️ Not viable for one semester' : 'On track',
+          warning: avgDays > 180
+        }
+      ];
+      
+      document.getElementById('metricsGrid').innerHTML = metrics.map(m => `
+        <div class="metric-card">
+          <div class="metric-label">${m.label}</div>
+          <div class="metric-value">${m.value}</div>
+          <div class="metric-sublabel ${m.warning ? 'warning' : ''}">${m.sublabel}</div>
+        </div>
+      `).join('');
+    }
+    
+    function renderStudentTable(students) {
+      if (!students.length) {
+        document.getElementById('studentTable').innerHTML = `
+          <div class="empty-state">
+            <p>No student data available</p>
+          </div>`;
+        return;
+      }
+      
+      const rows = students.map(s => {
+        const pct = parseFloat(s.pct_complete) || 0;
+        const days = parseInt(s.days_to_complete) || 0;
+        const xp = parseInt(s.earned_xp) || 0;
+        
+        let statusClass, statusText;
+        if (xp === 0) {
+          statusClass = 'no-activity';
+          statusText = 'No activity';
+        } else if (days > 365) {
+          statusClass = 'off-pace';
+          statusText = 'Off pace';
+        } else {
+          statusClass = 'on-track';
+          statusText = 'On track';
+        }
+        
+        const progressClass = pct >= 15 ? 'good' : pct >= 5 ? 'warning' : 'danger';
+        
+        return `<tr>
+          <td><strong>${s.name}</strong></td>
+          <td class="right">${s.age_grade_level}</td>
+          <td class="right">${xp.toLocaleString()}</td>
+          <td>
+            <div class="progress-bar">
+              <div class="progress-track">
+                <div class="progress-fill ${progressClass}" style="width: ${Math.min(pct, 100)}%"></div>
+              </div>
+              <span>${pct.toFixed(1)}%</span>
+            </div>
+          </td>
+          <td class="right">${days > 1000 ? '∞' : days + ' days'}</td>
+          <td class="center"><span class="status-badge ${statusClass}">${statusText}</span></td>
+        </tr>`;
+      }).join('');
+      
+      document.getElementById('studentTable').innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th class="right">Grade</th>
+              <th class="right">XP</th>
+              <th>Progress</th>
+              <th class="right">Est. Completion</th>
+              <th class="center">Status</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+    
+    function renderProjectionChart(students) {
+      const ctx = document.getElementById('projectionChart');
+      const active = students.filter(s => parseInt(s.earned_xp) > 0);
+      const labels = active.map(s => s.name.split(' ')[0]);
+      const data = active.map(s => Math.min(parseInt(s.days_to_complete) || 0, 700));
+      
+      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      
+      if (projectionChart) projectionChart.destroy();
+      projectionChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            data,
+            backgroundColor: data.map(d => d > 365 ? '#d93025' : d > 180 ? '#f9ab00' : '#1e8e3e'),
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { 
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ctx.raw >= 700 ? '700+ days (not viable)' : ctx.raw + ' days'
+              }
+            }
+          },
+          scales: {
+            x: { 
+              title: { display: true, text: 'Days to complete', color: isDark ? '#9aa0a6' : '#5f6368' },
+              grid: { color: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' },
+              ticks: { color: isDark ? '#9aa0a6' : '#5f6368' }
+            },
+            y: { 
+              grid: { display: false },
+              ticks: { color: isDark ? '#e8eaed' : '#1a1a1a' }
+            }
+          }
+        }
+      });
+    }
+    
+    function renderActivityChart(activity) {
+      const ctx = document.getElementById('activityChart');
+      const sorted = activity.sort((a, b) => new Date(a.activity_date) - new Date(b.activity_date));
+      const labels = sorted.map(a => {
+        const d = new Date(a.activity_date);
+        return (d.getMonth() + 1) + '/' + d.getDate();
+      });
+      const data = sorted.map(a => parseInt(a.total_xp) || 0);
+      
+      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      
+      if (activityChart) activityChart.destroy();
+      activityChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            data,
+            borderColor: '#1a73e8',
+            backgroundColor: 'rgba(26, 115, 232, 0.1)',
+            fill: true,
+            tension: 0.3,
+            pointRadius: 3,
+            pointBackgroundColor: '#1a73e8'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { 
+              grid: { display: false },
+              ticks: { maxTicksLimit: 12, color: isDark ? '#9aa0a6' : '#5f6368' }
+            },
+            y: { 
+              title: { display: true, text: 'XP Earned', color: isDark ? '#9aa0a6' : '#5f6368' },
+              grid: { color: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' },
+              ticks: { color: isDark ? '#9aa0a6' : '#5f6368' }
+            }
+          }
+        }
+      });
+    }
+    
+    function renderAccuracyTable(data) {
+      if (!data.length) {
+        document.getElementById('accuracyTable').innerHTML = `
+          <div class="empty-state"><p>No accuracy data available</p></div>`;
+        return;
+      }
+      
+      const rows = data.map(s => {
+        const acc = parseFloat(s.accuracy_pct) || 0;
+        const accClass = acc >= 85 ? 'good' : acc >= 70 ? 'warning' : 'danger';
+        return `<tr>
+          <td><strong>${s.name}</strong></td>
+          <td class="right">${s.active_days || 0}</td>
+          <td class="right">${parseInt(s.total_correct || 0).toLocaleString()} / ${parseInt(s.total_questions || 0).toLocaleString()}</td>
+          <td>
+            <div class="progress-bar">
+              <div class="progress-track">
+                <div class="progress-fill ${accClass}" style="width: ${acc}%"></div>
+              </div>
+              <span>${acc.toFixed(1)}%</span>
+            </div>
+          </td>
+          <td class="right">${s.last_activity ? new Date(s.last_activity).toLocaleDateString() : 'Never'}</td>
+        </tr>`;
+      }).join('');
+      
+      document.getElementById('accuracyTable').innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th class="right">Active Days</th>
+              <th class="right">Correct / Total</th>
+              <th>Accuracy</th>
+              <th class="right">Last Active</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+    
+    function renderComparisonTable(data) {
+      if (!data.length) {
+        document.getElementById('comparisonTable').innerHTML = `
+          <div class="empty-state"><p>No comparison data available</p></div>`;
+        return;
+      }
+      
+      const rows = data.map(c => `<tr>
+        <td><strong>${c.course_name}</strong></td>
+        <td class="right">${c.student_count}</td>
+        <td class="right">${(parseInt(c.course_total_xp) || 0).toLocaleString()}</td>
+        <td class="right">${(parseInt(c.avg_earned_xp) || 0).toLocaleString()}</td>
+        <td class="right">${c.avg_pct_complete || 'N/A'}%</td>
+      </tr>`).join('');
+      
+      document.getElementById('comparisonTable').innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Course</th>
+              <th class="right">Students</th>
+              <th class="right">Course XP</th>
+              <th class="right">Avg Earned</th>
+              <th class="right">Avg %</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+    
+    // Auto-refresh every 5 minutes if connected
+    setInterval(() => {
+      if (apiToken && !document.getElementById('dashboard').classList.contains('hidden')) {
+        loadAllData();
+      }
+    }, 300000);
+  </script>
+</body>
+</html>
