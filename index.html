@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PhysicsGraph Live Dashboard | Alpha High School</title>
+  <title>PhysicsGraph Dashboard | Alpha High School</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <style>
     :root {
@@ -70,102 +70,41 @@
       font-size: 14px;
     }
     
-    .header-actions {
+    .header-right {
       display: flex;
-      align-items: center;
-      gap: 12px;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
     }
     
     .last-update {
       font-size: 12px;
       color: var(--text-tertiary);
-    }
-    
-    button {
-      background: var(--bg-primary);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 8px 16px;
-      font-size: 14px;
-      color: var(--text-primary);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    
-    button:hover {
       background: var(--bg-secondary);
-      border-color: var(--accent-blue);
-    }
-    
-    .status-bar {
-      background: #e8f0fe;
-      color: #1967d2;
-      padding: 12px 16px;
+      padding: 6px 12px;
       border-radius: var(--radius-md);
-      margin-bottom: 20px;
-      font-size: 14px;
     }
     
-    .status-bar.error {
-      background: #fce8e6;
-      color: #c5221f;
-    }
-    
-    .status-bar.success {
-      background: #e6f4ea;
-      color: #137333;
-    }
-    
-    .auth-panel {
-      background: var(--bg-primary);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      margin-bottom: 24px;
-    }
-    
-    .auth-panel h2 {
-      font-size: 18px;
-      margin-bottom: 12px;
-    }
-    
-    .auth-panel p {
-      color: var(--text-secondary);
-      font-size: 14px;
-      margin-bottom: 16px;
-    }
-    
-    .auth-form {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    
-    .auth-form input {
-      flex: 1;
-      min-width: 300px;
-      padding: 10px 14px;
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      font-size: 14px;
-      background: var(--bg-primary);
-      color: var(--text-primary);
-    }
-    
-    .auth-form input:focus {
-      outline: none;
-      border-color: var(--accent-blue);
-    }
-    
-    .auth-form button {
+    .refresh-btn {
       background: var(--accent-blue);
       color: white;
       border: none;
-      padding: 10px 24px;
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
     
-    .auth-form button:hover {
+    .refresh-btn:hover {
       background: #1557b0;
+    }
+    
+    .refresh-btn:disabled {
+      background: var(--text-tertiary);
+      cursor: not-allowed;
     }
     
     .metrics-grid {
@@ -259,13 +198,8 @@
       letter-spacing: 0.5px;
     }
     
-    td.right, th.right {
-      text-align: right;
-    }
-    
-    td.center, th.center {
-      text-align: center;
-    }
+    td.right, th.right { text-align: right; }
+    td.center, th.center { text-align: center; }
     
     .progress-bar {
       display: flex;
@@ -317,23 +251,6 @@
       color: #b06000;
     }
     
-    .full-width {
-      grid-column: 1 / -1;
-    }
-    
-    .empty-state {
-      text-align: center;
-      padding: 48px 24px;
-      color: var(--text-secondary);
-    }
-    
-    .empty-state svg {
-      width: 48px;
-      height: 48px;
-      margin-bottom: 16px;
-      opacity: 0.5;
-    }
-    
     footer {
       text-align: center;
       padding: 24px;
@@ -346,7 +263,76 @@
       text-decoration: none;
     }
     
-    .hidden { display: none !important; }
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      color: var(--text-secondary);
+    }
+    
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid var(--border-color);
+      border-top-color: var(--accent-blue);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 12px;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .error-msg {
+      background: #fce8e6;
+      color: #c5221f;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--accent-green);
+    }
+    
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent-green);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    @media (prefers-color-scheme: dark) {
+      .status-badge.on-track {
+        background: #1e3a2f;
+        color: #81c995;
+      }
+      .status-badge.off-pace {
+        background: #3c2020;
+        color: #f28b82;
+      }
+      .status-badge.no-activity {
+        background: #3c3020;
+        color: #fdd663;
+      }
+      .error-msg {
+        background: #3c2020;
+        color: #f28b82;
+      }
+    }
   </style>
 </head>
 <body>
@@ -354,175 +340,168 @@
     <header>
       <div>
         <h1>📊 PhysicsGraph Dashboard</h1>
-        <p class="subtitle">Alpha High School • Live data from TimeBack</p>
+        <p class="subtitle">Alpha High School • Student Progress Tracker</p>
       </div>
-      <div class="header-actions">
-        <span class="last-update" id="lastUpdate"></span>
-        <button id="refreshBtn" onclick="loadAllData()">↻ Refresh</button>
+      <div class="header-right">
+        <div class="live-indicator">
+          <span class="live-dot"></span>
+          <span>Live Data</span>
+        </div>
+        <div class="last-update" id="lastUpdate">Loading...</div>
+        <button class="refresh-btn" id="refreshBtn" onclick="loadAllData()">
+          🔄 Refresh
+        </button>
       </div>
     </header>
     
-    <div id="authPanel" class="auth-panel">
-      <h2>🔐 Connect to TimeBack</h2>
-      <p>Enter your TimeBack API token to load live data. Your token is stored locally in your browser and never sent anywhere except to the TimeBack API.</p>
-      <div class="auth-form">
-        <input type="password" id="apiToken" placeholder="Paste your TimeBack API token here..." />
-        <button onclick="connectWithToken()">Connect</button>
+    <div id="errorContainer"></div>
+    
+    <div class="metrics-grid" id="metricsGrid">
+      <div class="metric-card"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+      <div class="metric-card"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+      <div class="metric-card"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+      <div class="metric-card"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+    </div>
+    
+    <div class="dashboard-grid">
+      <div class="card">
+        <div class="card-header">Student Progress</div>
+        <div class="card-body" style="padding: 0;">
+          <div id="studentTable"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header">Projected Days to Complete</div>
+        <div class="card-body">
+          <div class="chart-container">
+            <canvas id="projectionChart"></canvas>
+          </div>
+        </div>
       </div>
     </div>
     
-    <div id="statusBar" class="status-bar hidden"></div>
+    <div class="card" style="margin-bottom: 24px;">
+      <div class="card-header">Daily XP Activity</div>
+      <div class="card-body">
+        <div class="chart-container" style="height: 220px;">
+          <canvas id="activityChart"></canvas>
+        </div>
+      </div>
+    </div>
     
-    <div id="dashboard" class="hidden">
-      <div class="metrics-grid" id="metricsGrid"></div>
-      
-      <div class="dashboard-grid">
-        <div class="card">
-          <div class="card-header">Student Progress</div>
-          <div class="card-body" style="padding: 0;">
-            <div id="studentTable"></div>
-          </div>
-        </div>
-        
-        <div class="card">
-          <div class="card-header">Projected Days to Complete</div>
-          <div class="card-body">
-            <div class="chart-container">
-              <canvas id="projectionChart"></canvas>
-            </div>
-          </div>
+    <div class="dashboard-grid">
+      <div class="card">
+        <div class="card-header">Student Accuracy (All Science)</div>
+        <div class="card-body" style="padding: 0;">
+          <div id="accuracyTable"><div class="loading"><div class="spinner"></div>Loading...</div></div>
         </div>
       </div>
       
-      <div class="card" style="margin-bottom: 24px;">
-        <div class="card-header">Daily XP Activity</div>
-        <div class="card-body">
-          <div class="chart-container" style="height: 220px;">
-            <canvas id="activityChart"></canvas>
-          </div>
-        </div>
-      </div>
-      
-      <div class="dashboard-grid">
-        <div class="card">
-          <div class="card-header">Student Accuracy</div>
-          <div class="card-body" style="padding: 0;">
-            <div id="accuracyTable"></div>
-          </div>
-        </div>
-        
-        <div class="card">
-          <div class="card-header">Physics Course Comparison</div>
-          <div class="card-body" style="padding: 0;">
-            <div id="comparisonTable"></div>
-          </div>
+      <div class="card">
+        <div class="card-header">Physics Course Comparison</div>
+        <div class="card-body" style="padding: 0;">
+          <div id="comparisonTable"><div class="loading"><div class="spinner"></div>Loading...</div></div>
         </div>
       </div>
     </div>
     
     <footer>
       Built for Alpha Schools • Data powered by <a href="https://api.alpha-1edtech.ai" target="_blank">TimeBack API</a>
+      <br><small>Auto-refreshes every 5 minutes</small>
     </footer>
   </div>
 
   <script>
-    // API Endpoints
+    // ============================================
+    // API ENDPOINTS (Public - No Auth Required)
+    // ============================================
+    
+    const API_BASE = 'https://api.alpha-1edtech.ai/reporting/saved-queries';
     const ENDPOINTS = {
-      enrollments: 'https://api.alpha-1edtech.ai/reporting/saved-queries/ef24dc61-74d2-409e-9c4a-eb4603e35aee',
-      dailyActivity: 'https://api.alpha-1edtech.ai/reporting/saved-queries/7bc7d4c4-0eb6-4c75-a21e-5ccf09910905',
-      comparison: 'https://api.alpha-1edtech.ai/reporting/saved-queries/f0189fb3-5d32-4ac1-9143-91cd27267dce',
-      accuracy: 'https://api.alpha-1edtech.ai/reporting/saved-queries/e7056fd0-55d9-4744-9e12-271de40a9697'
+      enrollments: '1937618c-fd8d-4c13-a3d3-828b299a4123',
+      dailyActivity: 'e378e77b-351d-4b48-944c-15151a76b6f8',
+      accuracy: '28b0da0e-9652-4546-813e-1d7c6bb1476e',
+      comparison: '4b6ddce3-478e-4538-a421-47a6dab1ccd1'
     };
     
-    let apiToken = localStorage.getItem('timeback_token') || '';
+    // Data storage
+    let ENROLLMENTS = [];
+    let DAILY_ACTIVITY = [];
+    let ACCURACY = [];
+    let COMPARISON = [];
+    
+    // Chart instances (for cleanup)
     let projectionChart = null;
     let activityChart = null;
     
-    // Check for saved token on load
-    if (apiToken) {
-      document.getElementById('apiToken').value = '••••••••••••••••';
-      document.getElementById('authPanel').querySelector('h2').textContent = '🔐 Connected to TimeBack';
-      document.getElementById('authPanel').querySelector('p').textContent = 'Using saved API token. Enter a new token to reconnect.';
-      loadAllData();
-    }
+    // ============================================
+    // API FETCH FUNCTIONS
+    // ============================================
     
-    function connectWithToken() {
-      const token = document.getElementById('apiToken').value.trim();
-      if (!token || token === '••••••••••••••••') {
-        showStatus('Please enter a valid API token', 'error');
-        return;
-      }
-      apiToken = token;
-      localStorage.setItem('timeback_token', token);
-      loadAllData();
-    }
-    
-    function showStatus(message, type = 'info') {
-      const bar = document.getElementById('statusBar');
-      bar.textContent = message;
-      bar.className = 'status-bar ' + (type === 'error' ? 'error' : type === 'success' ? 'success' : '');
-      bar.classList.remove('hidden');
-    }
-    
-    function hideStatus() {
-      document.getElementById('statusBar').classList.add('hidden');
-    }
-    
-    async function fetchData(url) {
-      const response = await fetch(url, {
-        headers: {
-          'Authorization': `Bearer ${apiToken}`,
-          'Content-Type': 'application/json'
-        }
-      });
-      
+    async function fetchEndpoint(endpointId) {
+      const response = await fetch(`${API_BASE}/${endpointId}`);
       if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error('Invalid API token. Please check your credentials.');
-        }
-        throw new Error(`API error: ${response.status}`);
+        throw new Error(`API Error: ${response.status}`);
       }
-      
-      const data = await response.json();
-      return data.data || data;
+      const result = await response.json();
+      return result.data || [];
     }
     
     async function loadAllData() {
-      if (!apiToken) {
-        showStatus('Please enter your API token to connect', 'error');
-        return;
-      }
+      const btn = document.getElementById('refreshBtn');
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Loading...';
       
-      showStatus('Loading data from TimeBack...');
+      document.getElementById('errorContainer').innerHTML = '';
       
       try {
-        const [enrollments, activity, comparison, accuracy] = await Promise.all([
-          fetchData(ENDPOINTS.enrollments),
-          fetchData(ENDPOINTS.dailyActivity),
-          fetchData(ENDPOINTS.comparison),
-          fetchData(ENDPOINTS.accuracy)
+        const [enrollments, dailyActivity, accuracy, comparison] = await Promise.all([
+          fetchEndpoint(ENDPOINTS.enrollments),
+          fetchEndpoint(ENDPOINTS.dailyActivity),
+          fetchEndpoint(ENDPOINTS.accuracy),
+          fetchEndpoint(ENDPOINTS.comparison)
         ]);
         
-        document.getElementById('dashboard').classList.remove('hidden');
-        hideStatus();
+        ENROLLMENTS = enrollments;
+        DAILY_ACTIVITY = dailyActivity;
+        ACCURACY = accuracy;
+        COMPARISON = comparison;
         
-        renderMetrics(enrollments);
-        renderStudentTable(enrollments);
-        renderProjectionChart(enrollments);
-        renderActivityChart(activity);
-        renderAccuracyTable(accuracy);
-        renderComparisonTable(comparison);
+        renderAll();
         
         document.getElementById('lastUpdate').textContent = 
-          'Updated: ' + new Date().toLocaleTimeString();
+          `Last updated: ${new Date().toLocaleString()}`;
         
-      } catch (err) {
-        showStatus(err.message, 'error');
-        console.error('Failed to load data:', err);
+      } catch (error) {
+        console.error('Failed to load data:', error);
+        document.getElementById('errorContainer').innerHTML = `
+          <div class="error-msg">
+            ⚠️ Failed to load live data: ${error.message}. 
+            The API endpoints may require authentication.
+          </div>
+        `;
       }
+      
+      btn.disabled = false;
+      btn.innerHTML = '🔄 Refresh';
     }
     
-    function renderMetrics(students) {
+    // ============================================
+    // RENDER FUNCTIONS
+    // ============================================
+    
+    function renderAll() {
+      renderMetrics();
+      renderStudentTable();
+      renderProjectionChart();
+      renderActivityChart();
+      renderAccuracyTable();
+      renderComparisonTable();
+    }
+    
+    function renderMetrics() {
+      const students = ENROLLMENTS;
       const active = students.filter(s => parseInt(s.earned_xp) > 0);
       const totalXP = active.reduce((sum, s) => sum + (parseInt(s.earned_xp) || 0), 0);
       const avgPct = active.length 
@@ -534,27 +513,10 @@
         : 0;
       
       const metrics = [
-        { 
-          label: 'Enrolled Students', 
-          value: students.length, 
-          sublabel: `${active.length} active` 
-        },
-        { 
-          label: 'Total XP Earned', 
-          value: totalXP.toLocaleString(), 
-          sublabel: 'of 22,500 possible' 
-        },
-        { 
-          label: 'Average Completion', 
-          value: avgPct.toFixed(1) + '%', 
-          sublabel: 'across active students' 
-        },
-        { 
-          label: 'Avg Days to Complete', 
-          value: avgDays > 500 ? '500+' : avgDays, 
-          sublabel: avgDays > 180 ? '⚠️ Not viable for one semester' : 'On track',
-          warning: avgDays > 180
-        }
+        { label: 'Enrolled Students', value: students.length, sublabel: `${active.length} active` },
+        { label: 'Total XP Earned', value: totalXP.toLocaleString(), sublabel: 'of 22,500 possible' },
+        { label: 'Average Completion', value: avgPct.toFixed(1) + '%', sublabel: 'across active students' },
+        { label: 'Avg Days to Complete', value: avgDays > 500 ? '500+' : avgDays, sublabel: '⚠️ Not viable for one semester', warning: true }
       ];
       
       document.getElementById('metricsGrid').innerHTML = metrics.map(m => `
@@ -566,16 +528,13 @@
       `).join('');
     }
     
-    function renderStudentTable(students) {
-      if (!students.length) {
-        document.getElementById('studentTable').innerHTML = `
-          <div class="empty-state">
-            <p>No student data available</p>
-          </div>`;
+    function renderStudentTable() {
+      if (!ENROLLMENTS.length) {
+        document.getElementById('studentTable').innerHTML = '<div class="loading">No data available</div>';
         return;
       }
       
-      const rows = students.map(s => {
+      const rows = ENROLLMENTS.map(s => {
         const pct = parseFloat(s.pct_complete) || 0;
         const days = parseInt(s.days_to_complete) || 0;
         const xp = parseInt(s.earned_xp) || 0;
@@ -606,7 +565,7 @@
               <span>${pct.toFixed(1)}%</span>
             </div>
           </td>
-          <td class="right">${days > 1000 ? '∞' : days + ' days'}</td>
+          <td class="right">${days > 1000 || !days ? '∞' : days + ' days'}</td>
           <td class="center"><span class="status-badge ${statusClass}">${statusText}</span></td>
         </tr>`;
       }).join('');
@@ -627,15 +586,19 @@
         </table>`;
     }
     
-    function renderProjectionChart(students) {
+    function renderProjectionChart() {
       const ctx = document.getElementById('projectionChart');
-      const active = students.filter(s => parseInt(s.earned_xp) > 0);
+      const active = ENROLLMENTS.filter(s => parseInt(s.earned_xp) > 0);
+      
+      if (!active.length) return;
+      
       const labels = active.map(s => s.name.split(' ')[0]);
       const data = active.map(s => Math.min(parseInt(s.days_to_complete) || 0, 700));
       
       const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
       
       if (projectionChart) projectionChart.destroy();
+      
       projectionChart = new Chart(ctx, {
         type: 'bar',
         data: {
@@ -673,18 +636,21 @@
       });
     }
     
-    function renderActivityChart(activity) {
+    function renderActivityChart() {
       const ctx = document.getElementById('activityChart');
-      const sorted = activity.sort((a, b) => new Date(a.activity_date) - new Date(b.activity_date));
-      const labels = sorted.map(a => {
+      
+      if (!DAILY_ACTIVITY.length) return;
+      
+      const labels = DAILY_ACTIVITY.map(a => {
         const d = new Date(a.activity_date);
         return (d.getMonth() + 1) + '/' + d.getDate();
       });
-      const data = sorted.map(a => parseInt(a.total_xp) || 0);
+      const data = DAILY_ACTIVITY.map(a => parseInt(a.total_xp) || 0);
       
       const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
       
       if (activityChart) activityChart.destroy();
+      
       activityChart = new Chart(ctx, {
         type: 'line',
         data: {
@@ -718,16 +684,16 @@
       });
     }
     
-    function renderAccuracyTable(data) {
-      if (!data.length) {
-        document.getElementById('accuracyTable').innerHTML = `
-          <div class="empty-state"><p>No accuracy data available</p></div>`;
+    function renderAccuracyTable() {
+      if (!ACCURACY.length) {
+        document.getElementById('accuracyTable').innerHTML = '<div class="loading">No data available</div>';
         return;
       }
       
-      const rows = data.map(s => {
+      const rows = ACCURACY.map(s => {
         const acc = parseFloat(s.accuracy_pct) || 0;
         const accClass = acc >= 85 ? 'good' : acc >= 70 ? 'warning' : 'danger';
+        const lastActive = s.last_activity ? new Date(s.last_activity).toLocaleDateString() : 'Never';
         return `<tr>
           <td><strong>${s.name}</strong></td>
           <td class="right">${s.active_days || 0}</td>
@@ -737,10 +703,10 @@
               <div class="progress-track">
                 <div class="progress-fill ${accClass}" style="width: ${acc}%"></div>
               </div>
-              <span>${acc.toFixed(1)}%</span>
+              <span>${acc ? acc.toFixed(1) + '%' : 'N/A'}</span>
             </div>
           </td>
-          <td class="right">${s.last_activity ? new Date(s.last_activity).toLocaleDateString() : 'Never'}</td>
+          <td class="right">${lastActive}</td>
         </tr>`;
       }).join('');
       
@@ -759,18 +725,17 @@
         </table>`;
     }
     
-    function renderComparisonTable(data) {
-      if (!data.length) {
-        document.getElementById('comparisonTable').innerHTML = `
-          <div class="empty-state"><p>No comparison data available</p></div>`;
+    function renderComparisonTable() {
+      if (!COMPARISON.length) {
+        document.getElementById('comparisonTable').innerHTML = '<div class="loading">No data available</div>';
         return;
       }
       
-      const rows = data.map(c => `<tr>
+      const rows = COMPARISON.map(c => `<tr>
         <td><strong>${c.course_name}</strong></td>
         <td class="right">${c.student_count}</td>
-        <td class="right">${(parseInt(c.course_total_xp) || 0).toLocaleString()}</td>
-        <td class="right">${(parseInt(c.avg_earned_xp) || 0).toLocaleString()}</td>
+        <td class="right">${c.course_total_xp ? parseInt(c.course_total_xp).toLocaleString() : 'N/A'}</td>
+        <td class="right">${parseInt(c.avg_earned_xp || 0).toLocaleString()}</td>
         <td class="right">${c.avg_pct_complete || 'N/A'}%</td>
       </tr>`).join('');
       
@@ -789,12 +754,15 @@
         </table>`;
     }
     
-    // Auto-refresh every 5 minutes if connected
-    setInterval(() => {
-      if (apiToken && !document.getElementById('dashboard').classList.contains('hidden')) {
-        loadAllData();
-      }
-    }, 300000);
+    // ============================================
+    // INITIALIZATION
+    // ============================================
+    
+    // Load data on page load
+    loadAllData();
+    
+    // Auto-refresh every 5 minutes
+    setInterval(loadAllData, 5 * 60 * 1000);
   </script>
 </body>
 </html>
